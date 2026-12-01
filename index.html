@@ -36,8 +36,24 @@
 <section id="method" class="section is-light"><div class="wide"><h2>How SGR works</h2>
 <div class="method-grid"><article><h3>Transfer the palette</h3><p>Start from the photograph and match its RGB mean and covariance to the painting. This changes colors while keeping every pixel in place. Repeat the color match after refinement.</p></article>
 <article><h3>Build up the brushwork</h3><p>Use L-BFGS for 100 loss evaluations at 128 px, 100 at 256 px and 50 at 512 px. At each transition, bicubic upsampling carries large strokes forward and a fresh optimizer refines them.</p></article>
-<article><h3>Guide the geometry</h3><p>VGG-19 measures content features and style Gram matrices. Depth Anything-S compares relative depth maps, and a total-variation term smooths neighboring pixels. Only the output pixels are updated.</p></article></div>
-<details><summary>Why blur the depth input?</summary><p>In early runs, high-frequency patterns fooled the depth predictor. We apply a Gaussian blur (σ = 1.5 px) before resizing its input to 266 × 266, clamp the optimized image inside the objective, and use a strong-Wolfe line search. The final objective weights content, style, depth and total variation by 1, 10⁶, 10 and 50 respectively.</p></details>
+<article><h3>Guide the geometry</h3><p>At each resolution, Depth Anything-S estimates which parts of the photograph are nearer or farther away. Increasing the depth weight λ encourages the output to preserve that layout. We chose λ = 10 on held-out pairs.</p></article></div>
+<section class="objective" aria-labelledby="objective-title">
+  <h3 id="objective-title">Optimization objective</h3>
+  <p>Given a photograph <var>c</var> and a painting <var>s</var>, SGR minimizes the following loss over the output pixels <var>x</var>. All network weights stay fixed.</p>
+  <div class="equation" role="math" aria-label="L of x equals alpha times content loss of x and c, plus beta times style loss of x and s, plus lambda times depth loss of x and c, plus w sub t v times total variation loss of x.">
+    <span><var>L</var>(<var>x</var>) = α <var>L</var><sub>content</sub>(<var>x</var>, <var>c</var>)</span>
+    <span>+ β <var>L</var><sub>style</sub>(<var>x</var>, <var>s</var>)</span>
+    <span>+ λ <var>L</var><sub>depth</sub>(<var>x</var>, <var>c</var>)</span>
+    <span>+ <var>w</var><sub>tv</sub> <var>L</var><sub>tv</sub>(<var>x</var>)</span>
+  </div>
+  <dl class="loss-terms">
+    <div><dt>Content <span>(α = 1)</span></dt><dd>Mean squared difference between VGG-19 <code>relu4_2</code> features of the output and the photograph.</dd></div>
+    <div><dt>Style <span>(β = 10<sup>6</sup>)</span></dt><dd>Sum of the mean squared differences between output and painting Gram matrices at five VGG-19 layers, <code>relu1_1</code> through <code>relu5_1</code>.</dd></div>
+    <div><dt>Depth <span>(λ = 10)</span></dt><dd>Mean absolute difference between the two relative depth maps. Subtracting each map’s median and dividing by its mean absolute deviation makes the comparison independent of scale and shift.</dd></div>
+    <div><dt>Total variation <span>(<var>w</var><sub>tv</sub> = 50)</span></dt><dd>Mean squared differences between neighboring output pixels in the horizontal and vertical directions discourage high-frequency noise.</dd></div>
+  </dl>
+</section>
+<details><summary>Why blur the depth input?</summary><p>In early runs, high-frequency patterns fooled the depth predictor. We apply a Gaussian blur (σ = 1.5 px) before resizing its input to 266 × 266, clamp the optimized image inside the objective, and use a strong-Wolfe line search.</p></details>
 </div></section>
 <section id="results" class="section"><div class="wide"><h2>Results</h2>
 <p class="lead">Each of 20 MS-COCO photographs was paired with 20 WikiArt paintings. We compare 512 × 512 outputs using two independent style scores, perceptual content distance, depth error, edge recall and runtime.</p>
