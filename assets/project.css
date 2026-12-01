@@ -13,40 +13,129 @@ h1.publication-title{font-size:clamp(2.55rem,4.6vw,4.35rem);line-height:1.045!im
 @media(max-width:720px){.wide{width:calc(100% - 32px)}.publication-header{padding:35px 16px 25px}.desktop{display:none}.gallery-head{align-items:flex-start;flex-direction:column;gap:8px}.showcase{padding:13px}.triptych{gap:7px}.triptych figcaption{display:block;padding-block:6px}.triptych figcaption select{display:block;max-width:100%;margin-top:4px}.method-grid{display:block}.method-grid article+article{border-left:0;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--rule)}.section{padding:38px 18px}.section h2{font-size:1.7rem}.navlinks{gap:13px}.authors{font-size:.95rem}}
 @media(max-width:480px){nav{min-height:50px}.brand-sub{display:none}.brand{font-size:14px}.navlinks{font-size:13px}.course{font-size:11px}.authors span{padding-inline:1px}.publication-links{gap:5px}.publication-links .button{font-size:13px;padding:7px 10px}.showcase{width:calc(100% - 18px);padding:12px 9px}.triptych figcaption{font-size:13px}.triptych select{font-size:12px;padding:2px}.gallery-note{font-size:13px}.examples button{padding:6px 8px}}
 
+/* The objective uses a shared color key for the symbols and their definitions. */
 .objective {
-  margin-top: 28px;
-  border-top: 1px solid var(--rule);
-  padding-top: 22px;
+  margin: 32px auto;
+  overflow: hidden;
+  border: 1px solid #cbd4dc;
+  border-radius: 14px;
+  background: white;
 }
-.objective h3 {
-  margin-bottom: 6px;
-  font-size: 1.09rem;
-  letter-spacing: -.02em;
+.objective-header {
+  padding: 26px clamp(18px, 3vw, 38px);
+  background: #1c3047;
+  color: white;
 }
+.objective h3, .implementation h3, .motivation h3, .failure-study h3 {
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  letter-spacing: -.035em;
+  line-height: 1.22;
+}
+.objective-header p { color: #e2e8ef; margin: 8px 0 18px; }
 .equation {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: .12em .3em;
-  margin: 16px 0 20px;
-  padding: 16px;
-  border: 1px solid var(--rule);
-  border-radius: 8px;
-  background: white;
-  font: 1.35rem/1.65 "Cambria Math", "STIX Two Text", Georgia, serif;
+  align-items: baseline;
+  gap: 0 .34em;
+  border-top: 1px solid #526476;
+  padding-top: 16px;
+  font: clamp(1.35rem, 2.3vw, 1.95rem)/1.6 "Cambria Math", Georgia, serif;
 }
-.equation span { white-space: nowrap; }
-.equation sub { font-size: .72em; }
+.equation .lhs, .equation .term { white-space: nowrap; }
+.equation .rhs { display: flex; flex-wrap: wrap; gap: 0 .32em; }
+.equation .term { color: var(--symbol); }
+.equation b { color: #dbe3eb; font-weight: 400; }
+.equation sub { font-size: .6em; }
+.content-term { --symbol: #bbd8ff; --term-color: #4472a4; }
+.style-term { --symbol: #ffca9e; --term-color: #af6739; }
+.depth-term { --symbol: #a6decd; --term-color: #367b68; }
+.tv-term { --symbol: #dfc5fa; --term-color: #855c9d; }
 .loss-terms {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px 32px;
   margin: 0;
 }
-.loss-terms dt { font-weight: 650; }
-.loss-terms dt span { font-weight: 450; }
-.loss-terms dd { margin: 3px 0 0; color: var(--muted); }
-@media (max-width: 720px) {
+.loss-terms > div { padding: 18px clamp(18px, 3vw, 38px); }
+.loss-terms > div:nth-child(even) { border-left: 1px solid var(--rule); }
+.loss-terms > div:nth-child(n+3) { border-top: 1px solid var(--rule); }
+.loss-terms dt {
+  display: flex;
+  align-items: baseline;
+  gap: .6rem;
+  font-weight: 670;
+  font-size: 1.05rem;
+}
+.loss-terms dt::before {
+  content: "";
+  width: .62rem;
+  height: .62rem;
+  flex: none;
+  border-radius: 2px;
+  background: var(--term-color);
+}
+.loss-terms dt span {
+  margin-left: auto;
+  color: var(--term-color);
+  font: 1.18rem/1.2 Georgia, serif;
+}
+.loss-terms dd { margin: 7px 0 0; color: #43536a; line-height: 1.55; }
+.loss-terms code, .implementation code { font-size: .9em; }
+.motivation { margin-top: 25px; padding-left: 18px; border-left: 3px solid #7898b8; }
+.motivation h3, .failure-study h3, .discussion-text h3 { margin-bottom: 8px; }
+.implementation-list { margin: 15px 0 0; }
+.implementation-list > div {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) 4fr;
+  gap: 18px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+}
+.implementation-list dt { font-weight: 620; }
+.implementation-list dd { margin: 0; color: #43536a; }
+.section .comparison-note {
+  margin: 17px 0 0;
+  padding: 13px 17px;
+  border-left: 3px solid #6689ae;
+  background: #f4f7fb;
+}
+.failure-study {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr;
+  align-items: center;
+  gap: clamp(20px, 4vw, 48px);
+}
+.failure-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.failure-strip img { width: 100%; height: auto; display: block; border-radius: 5px; }
+.failure-strip figcaption { margin-top: 4px; font-weight: 600; font-size: .86rem; }
+.figure-source { margin-top: 6px; font-size: .87rem; color: var(--muted); }
+.discussion-text { margin-top: 26px; }
+.discussion-text article {
+  display: grid;
+  grid-template-columns: 1fr 2.3fr;
+  gap: 22px;
+  padding: 15px 0;
+  border-top: 1px solid var(--rule);
+}
+.discussion-text h3 { font-size: 1.1rem; }
+@media (max-width: 760px) {
+  .failure-study, .discussion-text article { grid-template-columns: 1fr; gap: 8px; }
+  .failure-study > figure { margin-top: 10px; }
+  .equation { flex-wrap: nowrap; }
+  .equation .rhs { display: grid; grid-template-columns: repeat(2, max-content); }
+}
+@media (max-width: 560px) {
   .loss-terms { grid-template-columns: 1fr; }
-  .equation { justify-content: flex-start; }
+  .loss-terms > div:nth-child(even) { border-left: 0; }
+  .loss-terms > div + div { border-top: 1px solid var(--rule); }
+  .equation .rhs { grid-template-columns: 1fr; }
+  .implementation-list > div { grid-template-columns: 1fr; gap: 3px; }
+  .failure-strip { gap: 5px; }
+  .failure-strip figcaption { font-size: .8rem; }
+}
+@media (max-width: 395px) {
+  .topbar .wide { width: calc(100% - 20px); }
+  .topbar nav { flex-direction: column; align-items: flex-start; padding: 8px 0; gap: 3px; }
+  .navlinks { width: 100%; justify-content: space-between; gap: 4px; }
+  .navlinks a { padding-block: 4px; }
+  .brand { gap: 4px; }
 }

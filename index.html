@@ -4,12 +4,12 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Speed, Style, and Structure in Neural Style Transfer · CS566</title>
 <meta name="description" content="A CS566 study of training-free neural style transfer, with visual comparisons, 400-pair evaluation results, reports, and downloadable code.">
-<link rel="stylesheet" href="assets/academic.css"><link rel="stylesheet" href="assets/project.css">
+<link rel="stylesheet" href="assets/academic.css"><link rel="stylesheet" href="assets/project.css?v=a0e5ca41ad">
 <script defer src="assets/project.js"></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#overview">Skip to project overview</a>
-<header class="topbar"><nav class="wide" aria-label="Project navigation"><a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i></span>CS566 <span class="brand-sub">/ Project</span></a><div class="navlinks"><a href="#method">Method</a><a href="#results">Results</a><a href="#reports">Reports</a><a href="#code">Code</a></div></nav></header>
+<header class="topbar"><nav class="wide" aria-label="Project navigation"><a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i></span>CS566 <span class="brand-sub">/ Project</span></a><div class="navlinks"><a href="#method">Method</a><a href="#results">Results</a><a href="#discussion">Discussion</a><a href="#reports">Reports</a><a href="#code">Code</a></div></nav></header>
 <main>
 <header class="publication-header">
   <p class="course"><span aria-hidden="true"></span>CS566 COURSE PROJECT <b> / </b> FALL 2026</p>
@@ -32,28 +32,44 @@
 <h2>Abstract</h2>
 <p>How much of a photograph’s layout survives when a painting’s brushwork takes over? We developed <strong>Structure-Guided Refinement (SGR)</strong>, a training-free method that optimizes a single image at three resolutions. A frozen depth network guides the layout as the painting’s colors and textures spread across the photograph.</p>
 <p>Across 400 photograph–painting pairs, SGR achieves the strongest style scores of the four methods we tested. It takes 10.0 seconds per image against 13.5 for Gatys-500. At the default setting, that gain in style comes with a measurable loss of fine detail and higher depth error than Gatys.</p>
+<div class="motivation" id="motivation">
+<h3>Motivation</h3>
+<p>On the Abbey Road sign, the painting’s broad strokes can spread across the hedge and erase the letters in the same pass. Single-scale Gatys optimization tends to reproduce large strokes at a smaller scale, and hundreds of updates can distort the scene. We asked whether working at several scales could recover the brushwork, and whether a photograph’s estimated depth could keep its layout recognizable within the same time budget.</p>
+</div>
 </div></section>
 <section id="method" class="section is-light"><div class="wide"><h2>How SGR works</h2>
 <div class="method-grid"><article><h3>Transfer the palette</h3><p>Start from the photograph and match its RGB mean and covariance to the painting. This changes colors while keeping every pixel in place. Repeat the color match after refinement.</p></article>
 <article><h3>Build up the brushwork</h3><p>Use L-BFGS for 100 loss evaluations at 128 px, 100 at 256 px and 50 at 512 px. At each transition, bicubic upsampling carries large strokes forward and a fresh optimizer refines them.</p></article>
 <article><h3>Guide the geometry</h3><p>At each resolution, Depth Anything-S estimates which parts of the photograph are nearer or farther away. Increasing the depth weight λ encourages the output to preserve that layout. We chose λ = 10 on held-out pairs.</p></article></div>
 <section class="objective" aria-labelledby="objective-title">
-  <h3 id="objective-title">Optimization objective</h3>
-  <p>Given a photograph <var>c</var> and a painting <var>s</var>, SGR minimizes the following loss over the output pixels <var>x</var>. All network weights stay fixed.</p>
-  <div class="equation" role="math" aria-label="L of x equals alpha times content loss of x and c, plus beta times style loss of x and s, plus lambda times depth loss of x and c, plus w sub t v times total variation loss of x.">
-    <span><var>L</var>(<var>x</var>) = α <var>L</var><sub>content</sub>(<var>x</var>, <var>c</var>)</span>
-    <span>+ β <var>L</var><sub>style</sub>(<var>x</var>, <var>s</var>)</span>
-    <span>+ λ <var>L</var><sub>depth</sub>(<var>x</var>, <var>c</var>)</span>
-    <span>+ <var>w</var><sub>tv</sub> <var>L</var><sub>tv</sub>(<var>x</var>)</span>
+  <div class="objective-header">
+    <h3 id="objective-title">Optimization objective</h3>
+    <p>For a photograph <var>c</var> and a painting <var>s</var>, we update the output pixels <var>x</var> while keeping the networks fixed.</p>
+    <div class="equation" role="math" aria-label="L of x equals alpha times content loss of x and c, plus beta times style loss of x and s, plus lambda times depth loss of x and c, plus w sub t v times total variation loss of x.">
+      <span class="lhs"><var>L</var>(<var>x</var>) =</span>
+      <span class="rhs">
+        <span class="term content-term"><var>α L</var><sub>content</sub>(<var>x</var>, <var>c</var>)</span>
+        <span class="term style-term"><b>+</b> <var>β L</var><sub>style</sub>(<var>x</var>, <var>s</var>)</span>
+        <span class="term depth-term"><b>+</b> <var>λ L</var><sub>depth</sub>(<var>x</var>, <var>c</var>)</span>
+        <span class="term tv-term"><b>+</b> <var>w</var><sub>tv</sub> <var>L</var><sub>tv</sub>(<var>x</var>)</span>
+      </span>
+    </div>
   </div>
   <dl class="loss-terms">
-    <div><dt>Content <span>(α = 1)</span></dt><dd>Mean squared difference between VGG-19 <code>relu4_2</code> features of the output and the photograph.</dd></div>
-    <div><dt>Style <span>(β = 10<sup>6</sup>)</span></dt><dd>Sum of the mean squared differences between output and painting Gram matrices at five VGG-19 layers, <code>relu1_1</code> through <code>relu5_1</code>.</dd></div>
-    <div><dt>Depth <span>(λ = 10)</span></dt><dd>Mean absolute difference between the two relative depth maps. Subtracting each map’s median and dividing by its mean absolute deviation makes the comparison independent of scale and shift.</dd></div>
-    <div><dt>Total variation <span>(<var>w</var><sub>tv</sub> = 50)</span></dt><dd>Mean squared differences between neighboring output pixels in the horizontal and vertical directions discourage high-frequency noise.</dd></div>
+    <div class="content-term"><dt>Content <span>α = 1</span></dt><dd>Match the photograph’s VGG-19 <code>relu4_2</code> features using mean squared error.</dd></div>
+    <div class="style-term"><dt>Style <span>β = 10<sup>6</sup></span></dt><dd>Match the painting’s Gram matrices, summing the mean squared error over five VGG-19 layers from <code>relu1_1</code> to <code>relu5_1</code>.</dd></div>
+    <div class="depth-term"><dt>Depth <span>λ = 10</span></dt><dd>Compare relative depths with mean absolute error. Each map is centered on its median and scaled by its mean absolute deviation.</dd></div>
+    <div class="tv-term"><dt>Total variation <span><var>w</var><sub>tv</sub> = 50</span></dt><dd>Penalize squared differences between adjacent pixels horizontally and vertically to reduce high-frequency noise.</dd></div>
   </dl>
 </section>
-<details><summary>Why blur the depth input?</summary><p>In early runs, high-frequency patterns fooled the depth predictor. We apply a Gaussian blur (σ = 1.5 px) before resizing its input to 266 × 266, clamp the optimized image inside the objective, and use a strong-Wolfe line search.</p></details>
+<section class="implementation" id="implementation">
+  <h3>Implementation</h3>
+  <dl class="implementation-list">
+    <div><dt>Optimization</dt><dd>Gatys and SGR share the same PyTorch L-BFGS routine in <code>nst/optimize.py</code>. Each stage gets a fresh optimizer. We count forward and backward loss evaluations so the cost of line search is included.</dd></div>
+    <div><dt>Depth guidance</dt><dd>In <code>nst/structure.py</code>, Depth Anything-S sees a Gaussian-blurred image (σ = 1.5 px) resized to 266 × 266. A separate estimator, DPT-Hybrid, measures depth error during evaluation.</dd></div>
+    <div><dt>Batch evaluation</dt><dd>HTCondor jobs on the UW–Madison CHTC pool generated and scored batches of image pairs with cached model weights. We recorded Gatys checkpoints from 25 to 500 iterations to compare methods at matched style or depth error.</dd></div>
+  </dl>
+</section>
 </div></section>
 <section id="results" class="section"><div class="wide"><h2>Results</h2>
 <p class="lead">Each of 20 MS-COCO photographs was paired with 20 WikiArt paintings. We compare 512 × 512 outputs using two independent style scores, perceptual content distance, depth error, edge recall and runtime.</p>
@@ -63,17 +79,35 @@
 <tr><th scope="row">Gatys-500</th><td>0.486</td><td>0.378</td><td><strong>0.565</strong></td><td><strong>0.426</strong></td><td><strong>0.748</strong></td><td>13.5</td></tr>
 <tr class="ours"><th scope="row">SGR (ours)</th><td><strong>0.522</strong></td><td><strong>0.480</strong></td><td>0.671</td><td>0.475</td><td>0.713</td><td>10.0</td></tr></tbody></table></div>
 <p class="small">Arrows indicate the preferred direction. Times are measured on, or normalized to, an NVIDIA A40 using same-GPU comparisons with Gatys-500.</p>
-<figure class="paper-figure"><a href="assets/tradeoff.webp" aria-label="Open full-resolution trade-off plots"><img src="assets/tradeoff.webp" loading="lazy" alt="Four plots comparing style scores, depth error, LPIPS and runtime. SGR extends beyond the Gatys trajectory on both style axes."></a><figcaption><strong>Matching the amount of structure preserved.</strong> On the 159 pairs where the methods could be matched on depth error, SGR scored 0.510 on CSD and Gatys scored 0.304. When matched on CSD instead, Gatys had lower depth error on the 59 eligible pairs.</figcaption></figure>
+<p class="comparison-note"><strong>Speed and detail favor different methods.</strong> AdaIN took 0.02 s per image and WCT took 0.31 s. SGR took 10.0 s and achieved stronger style scores and lower depth error than both feed-forward methods. Gatys-500 preserved the most fine detail and took 13.5 s.</p>
+<figure class="paper-figure"><a href="assets/tradeoff.webp" aria-label="Open full-resolution trade-off plots"><img src="assets/tradeoff.webp" loading="lazy" alt="Four plots comparing style scores, depth error, LPIPS and runtime. SGR extends beyond the Gatys trajectory on both style axes."></a><figcaption><strong>Matching the amount of structure preserved.</strong> On the 159 pairs where the methods could be matched on depth error, SGR scored 0.510 on CSD and Gatys scored 0.304. When matched on CSD instead, Gatys had lower depth error on the 59 eligible pairs. These comparisons cover different subsets. On most pairs, Gatys never reached SGR’s CSD score within 500 iterations.</figcaption></figure>
 <figure class="paper-figure"><a href="assets/depth-weight.webp" aria-label="Open full-resolution depth weight study"><img src="assets/depth-weight.webp" loading="lazy" alt="Four photo and painting pairs followed by SGR outputs at depth weights 0, 5, 10, 20 and 40"></a><figcaption><strong>Changing the depth weight.</strong> Follow each row from λ = 0 to 40. Increasing λ makes outlines such as the bus more recognizable. Across the full test set, raising λ from 10 to 40 lowers depth error from 0.475 to 0.452 and style similarity (CSD) from 0.480 to 0.409.</figcaption></figure>
 <figure class="paper-figure"><a href="assets/details.webp" aria-label="Open full-resolution detail crops"><img src="assets/details.webp" loading="lazy" alt="Crops of a street sign, tennis player and kites comparing the photograph, Gatys and SGR"></a><figcaption><strong>Where detail is lost.</strong> Large strokes can preserve a silhouette while obscuring lettering or surface texture. The gallery and these crops show selected favorable examples. Depth error measures agreement between predicted depth maps, and the tuning and test sets share photographs.</figcaption></figure>
 </div></section>
-<section id="reports" class="section is-light"><div class="wide"><h2>Project reports</h2>
+<section id="discussion" class="section is-light"><div class="wide">
+<h2>What we learned</h2>
+<div class="failure-study">
+  <div><h3>When depth guidance broke down</h3><p>Early runs fed raw pixels directly to the depth network. At high depth weights, the optimizer produced colored noise that changed the predicted depth while the horse disappeared. Blurring the input, clamping the pixels and using a strong-Wolfe line search stabilized the optimization.</p></div>
+  <figure><div class="failure-strip">
+    <figure><img src="assets/calibration-photo.webp" width="268" height="268" loading="lazy" alt="Original photograph of a horse in harness"><figcaption>Photograph</figcaption></figure>
+    <figure><img src="assets/calibration-unstable.webp" width="268" height="268" loading="lazy" alt="The horse is obscured by fine colored noise"><figcaption>Fixed step · λ = 100</figcaption></figure>
+    <figure><img src="assets/calibration-stabilized.webp" width="268" height="268" loading="lazy" alt="Stylized horse with a recognizable silhouette"><figcaption>Stabilized · λ = 10</figcaption></figure>
+  </div><figcaption class="figure-source">Mid-term calibration, 100 iterations. <a href="reports/midterm_report.pdf#page=5">Full sequence in Fig. 3</a></figcaption></figure>
+</div>
+<div class="discussion-text">
+  <article><h3>Edges also describe brush strokes</h3><p>The first version penalized any edge absent from the photograph, including new brush strokes. An AdaIN start also carried its distortions into refinement. We switched to a color-transferred photograph, dropped the edge penalty and used coarse scales to build up texture.</p></article>
+  <article><h3>Which style score should we trust?</h3><p>Gatys and SGR both minimize Gram distance, which made the single-scale mid-term version look strong. CSD, a descriptor trained to ignore content, showed that some of its depth improvement came from weaker stylization. We evaluated the final outputs with both CSD and CLIP. CSD replaced the proposed human preference study.</p></article>
+  <article><h3>A tuning gain reversed on the test set</h3><p>Against Gatys-500, SGR reduced depth error by 0.033 on the last 14 held-out pairs. With the same settings on all 400 test pairs, depth error rose by 0.049. The tuning and test pairs used different paintings but shared photographs. The style and speed gains carried over more reliably than the depth gain.</p></article>
+</div>
+</div></section>
+<section id="reports" class="section"><div class="wide"><h2>Project reports</h2>
 <div class="report-list">
 <a href="reports/proposal.pdf"><span><strong>Project proposal</strong><small>The initial plan for AdaIN initialization, depth and edge constraints, and a common evaluation protocol.</small></span><b>PDF</b></a>
 <a href="reports/midterm_report.pdf"><span><strong>Mid-term report</strong><small>Early experiments with StyleID, color initialization, and an edge penalty that suppressed brush strokes.</small></span><b>PDF</b></a>
-<a href="reports/final_report.pdf"><span><strong>Final report</strong><small>The coarse-to-fine method, WCT baseline, independent style scores, matched comparisons and limitations.</small></span><b>PDF</b></a>
+<a href="reports/final_report.pdf"><span><strong>Final report</strong><small>Final experiments with Gatys, AdaIN and WCT. The comparison focuses on methods that use pretrained recognition networks without generative pretraining.</small></span><b>PDF</b></a>
+<a href="downloads/figures-and-tables.zip" download><span><strong>Figures &amp; analysis tables</strong><small>Eight original figure PDFs, the final comparison CSV, matched comparisons, per-painting results and held-out model selection.</small></span><b>ZIP</b></a>
 </div></div></section>
-<section id="code" class="section"><div class="reading"><h2>Run the project</h2>
+<section id="code" class="section is-light"><div class="reading"><h2>Run the project</h2>
 <p>The source archive contains the generation, evaluation and analysis code from revision <code>f1e7deb</code>. The executable Python archive runs the final SGR method on one photograph and one painting using the team’s original loss and optimization modules.</p>
 <div class="downloads"><a href="downloads/sgr-source.zip" download>Source code (.zip)</a><a href="downloads/sgr.pyz" download>Executable (.pyz)</a><a href="downloads/requirements.txt" download>Requirements (.txt)</a></div>
 <p>With Python 3.10–3.12, save the executable and requirements in one folder. Replace the two input filenames with your images. The first run downloads the pretrained weights. A CUDA GPU speeds up optimization.</p>
