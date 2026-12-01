@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speed, Style, and Structure in Neural Style Transfer · CS566</title>
+<meta name="description" content="A CS566 study of training-free neural style transfer, with visual comparisons, 400-pair evaluation results, reports, and downloadable code.">
+<link rel="stylesheet" href="assets/academic.css"><link rel="stylesheet" href="assets/project.css">
+<script defer src="assets/project.js"></script>
+</head>
+<body id="top">
+<a class="skip-link" href="#overview">Skip to project overview</a>
+<header class="topbar"><nav class="wide" aria-label="Project navigation"><a class="brand" href="#top"><span class="mark" aria-hidden="true"><i></i></span>CS566 <span class="brand-sub">/ Project</span></a><div class="navlinks"><a href="#method">Method</a><a href="#results">Results</a><a href="#reports">Reports</a><a href="#code">Code</a></div></nav></header>
+<main>
+<header class="publication-header">
+  <p class="course"><span aria-hidden="true"></span>CS566 COURSE PROJECT <b> / </b> FALL 2026</p>
+  <h1 class="publication-title">Speed, Style, and Structure<br class="desktop"> in Neural Style Transfer</h1>
+  <p class="authors">Genpei Zhang <span>·</span> Mengni Zhao <span>·</span> Yibo Zhong</p>
+  <div class="publication-links"><a class="button is-dark" href="reports/final_report.pdf"><svg class="icon-svg" viewBox="0 0 384 512" aria-hidden="true"><path d="M64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-288-128 0c-17.7 0-32-14.3-32-32L224 0 64 0zM256 0l0 128 128 0L256 0zM112 256l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64l160 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-160 0c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/></svg>
+ Final report</a><a class="button secondary" href="downloads/sgr-source.zip" download><svg class="icon-svg" viewBox="0 0 640 512" aria-hidden="true"><path d="M392.8 1.2c-17-4.9-34.7 5-39.6 22l-128 448c-4.9 17 5 34.7 22 39.6s34.7-5 39.6-22l128-448c4.9-17-5-34.7-22-39.6zm80.6 120.1c-12.5 12.5-12.5 32.8 0 45.3L562.7 256l-89.4 89.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l112-112c12.5-12.5 12.5-32.8 0-45.3l-112-112c-12.5-12.5-32.8-12.5-45.3 0zm-306.7 0c-12.5-12.5-32.8-12.5-45.3 0l-112 112c-12.5 12.5-12.5 32.8 0 45.3l112 112c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256l89.4-89.4c12.5-12.5 12.5-32.8 0-45.3z"/></svg>
+ Source code</a><a class="button secondary" href="#code"><svg class="icon-svg" viewBox="0 0 384 512" aria-hidden="true"><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80L0 432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg>
+ Run SGR</a></div>
+</header>
+<section class="showcase wide" aria-labelledby="gallery-title">
+ <div class="gallery-head"><h2 id="gallery-title">Visual comparison</h2><div class="examples" role="group" aria-label="Choose image pair" hidden></div></div>
+ <div class="triptych">
+  <figure><img id="content-img" width="296" height="297" src="assets/abbey-content.webp" alt="An Abbey Road street sign in front of a hedge"><figcaption>Content photograph</figcaption></figure>
+  <figure><img id="style-img" width="297" height="297" src="assets/abbey-style.webp" alt="A sun painted in bright orange on white paper"><figcaption>Style reference</figcaption></figure>
+  <figure><img id="output-img" width="296" height="297" src="assets/abbey-sgr.webp" alt="The Abbey Road sign rendered in orange and red brush strokes"><figcaption><span id="output-label">SGR output</span><label for="method-select" class="sr-only">Output method</label><select id="method-select" hidden><option value="sgr">SGR (ours)</option><option value="gatys">Gatys-500</option><option value="adain">AdaIN</option><option value="wct">WCT</option></select></figcaption></figure>
+ </div><p id="pair-note" class="gallery-note" aria-live="polite">Abbey Road. The lettering survives the broad orange strokes, while the hedge loses much of its texture.</p>
+</section>
+<section id="overview" class="section"><div class="reading">
+<h2>Abstract</h2>
+<p>How much of a photograph’s layout survives when a painting’s brushwork takes over? We developed <strong>Structure-Guided Refinement (SGR)</strong>, a training-free method that optimizes a single image at three resolutions. A frozen depth network guides the layout as the painting’s colors and textures spread across the photograph.</p>
+<p>Across 400 photograph–painting pairs, SGR achieves the strongest style scores of the four methods we tested. It takes 10.0 seconds per image against 13.5 for Gatys-500. At the default setting, that gain in style comes with a measurable loss of fine detail and higher depth error than Gatys.</p>
+</div></section>
+<section id="method" class="section is-light"><div class="wide"><h2>How SGR works</h2>
+<div class="method-grid"><article><h3>Transfer the palette</h3><p>Start from the photograph and match its RGB mean and covariance to the painting. This changes colors while keeping every pixel in place. Repeat the color match after refinement.</p></article>
+<article><h3>Build up the brushwork</h3><p>Use L-BFGS for 100 loss evaluations at 128 px, 100 at 256 px and 50 at 512 px. At each transition, bicubic upsampling carries large strokes forward and a fresh optimizer refines them.</p></article>
+<article><h3>Guide the geometry</h3><p>VGG-19 measures content features and style Gram matrices. Depth Anything-S compares relative depth maps, and a total-variation term smooths neighboring pixels. Only the output pixels are updated.</p></article></div>
+<details><summary>Why blur the depth input?</summary><p>In early runs, high-frequency patterns fooled the depth predictor. We apply a Gaussian blur (σ = 1.5 px) before resizing its input to 266 × 266, clamp the optimized image inside the objective, and use a strong-Wolfe line search. The final objective weights content, style, depth and total variation by 1, 10⁶, 10 and 50 respectively.</p></details>
+</div></section>
+<section id="results" class="section"><div class="wide"><h2>Results</h2>
+<p class="lead">Each of 20 MS-COCO photographs was paired with 20 WikiArt paintings. We compare 512 × 512 outputs using two independent style scores, perceptual content distance, depth error, edge recall and runtime.</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="Results table, horizontally scrollable on small screens"><table><caption>Mean performance on 400 test pairs</caption><thead><tr><th scope="col">Method</th><th scope="col">CLIP ↑</th><th scope="col">CSD ↑</th><th scope="col">LPIPS ↓</th><th scope="col">Depth error ↓</th><th scope="col">Edge recall ↑</th><th scope="col">Time (s) ↓</th></tr></thead><tbody>
+<tr><th scope="row">AdaIN</th><td>0.499</td><td>0.325</td><td>0.605</td><td>0.541</td><td>0.714</td><td><strong>0.02</strong></td></tr>
+<tr><th scope="row">WCT</th><td>0.517</td><td>0.387</td><td>0.635</td><td>0.575</td><td>0.594</td><td>0.31</td></tr>
+<tr><th scope="row">Gatys-500</th><td>0.486</td><td>0.378</td><td><strong>0.565</strong></td><td><strong>0.426</strong></td><td><strong>0.748</strong></td><td>13.5</td></tr>
+<tr class="ours"><th scope="row">SGR (ours)</th><td><strong>0.522</strong></td><td><strong>0.480</strong></td><td>0.671</td><td>0.475</td><td>0.713</td><td>10.0</td></tr></tbody></table></div>
+<p class="small">Arrows indicate the preferred direction. Times are measured on, or normalized to, an NVIDIA A40 using same-GPU comparisons with Gatys-500.</p>
+<figure class="paper-figure"><a href="assets/tradeoff.webp" aria-label="Open full-resolution trade-off plots"><img src="assets/tradeoff.webp" loading="lazy" alt="Four plots comparing style scores, depth error, LPIPS and runtime. SGR extends beyond the Gatys trajectory on both style axes."></a><figcaption><strong>Matching the amount of structure preserved.</strong> On the 159 pairs where the methods could be matched on depth error, SGR scored 0.510 on CSD and Gatys scored 0.304. When matched on CSD instead, Gatys had lower depth error on the 59 eligible pairs.</figcaption></figure>
+<figure class="paper-figure"><a href="assets/depth-weight.webp" aria-label="Open full-resolution depth weight study"><img src="assets/depth-weight.webp" loading="lazy" alt="Four photo and painting pairs followed by SGR outputs at depth weights 0, 5, 10, 20 and 40"></a><figcaption><strong>Changing the depth weight.</strong> Follow each row from λ = 0 to 40. Increasing λ makes outlines such as the bus more recognizable. Across the full test set, raising λ from 10 to 40 lowers depth error from 0.475 to 0.452 and style similarity (CSD) from 0.480 to 0.409.</figcaption></figure>
+<figure class="paper-figure"><a href="assets/details.webp" aria-label="Open full-resolution detail crops"><img src="assets/details.webp" loading="lazy" alt="Crops of a street sign, tennis player and kites comparing the photograph, Gatys and SGR"></a><figcaption><strong>Where detail is lost.</strong> Large strokes can preserve a silhouette while obscuring lettering or surface texture. The gallery and these crops show selected favorable examples. Depth error measures agreement between predicted depth maps, and the tuning and test sets share photographs.</figcaption></figure>
+</div></section>
+<section id="reports" class="section is-light"><div class="wide"><h2>Project reports</h2>
+<div class="report-list">
+<a href="reports/proposal.pdf"><span><strong>Project proposal</strong><small>The initial plan for AdaIN initialization, depth and edge constraints, and a common evaluation protocol.</small></span><b>PDF</b></a>
+<a href="reports/midterm_report.pdf"><span><strong>Mid-term report</strong><small>Early experiments with StyleID, color initialization, and an edge penalty that suppressed brush strokes.</small></span><b>PDF</b></a>
+<a href="reports/final_report.pdf"><span><strong>Final report</strong><small>The coarse-to-fine method, WCT baseline, independent style scores, matched comparisons and limitations.</small></span><b>PDF</b></a>
+</div></div></section>
+<section id="code" class="section"><div class="reading"><h2>Run the project</h2>
+<p>The source archive contains the generation, evaluation and analysis code from revision <code>f1e7deb</code>. The executable Python archive runs the final SGR method on one photograph and one painting using the team’s original loss and optimization modules.</p>
+<div class="downloads"><a href="downloads/sgr-source.zip" download>Source code (.zip)</a><a href="downloads/sgr.pyz" download>Executable (.pyz)</a><a href="downloads/requirements.txt" download>Requirements (.txt)</a></div>
+<p>With Python 3.10–3.12, save the executable and requirements in one folder. Replace the two input filenames with your images. The first run downloads the pretrained weights. A CUDA GPU speeds up optimization.</p>
+<pre><code>python -m pip install -r requirements.txt
+python sgr.pyz photo.jpg painting.jpg output.png</code></pre>
+<p class="small">Add <code>--depth-weight 40</code> for stronger depth guidance, or <code>--quick</code> for a short installation check. <a href="https://github.com/zgp110/cs566-style-transfer/tree/f1e7deb5b4c4f773825199eabc54aaf5d42baf90">Project repository</a> (access may be required).</p>
+</div></section>
+</main><footer><div class="wide"><p>Genpei Zhang, Mengni Zhao &amp; Yibo Zhong · CS566, Fall 2026</p><p>Page layout adapted from <a href="https://github.com/royh1122/academic-project-page-skill">Academic Project Page</a>, <a href="https://github.com/eliahuhorwitz/Academic-project-page-template">Academic Project Page Template</a> and <a href="https://nerfies.github.io/">Nerfies</a> under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></div></footer>
+</body></html>
